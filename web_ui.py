@@ -87,7 +87,11 @@ def progress_records(stream: Any) -> Iterator[str]:
     """Yield newline and carriage-return delimited solver updates promptly."""
     pending = ""
     while True:
-        chunk = stream.read(256)
+        # A buffered ``read(256)`` may wait for all 256 bytes on Windows even
+        # though the child flushed a shorter status line.  Reading one byte at
+        # a time lets both normal lines and the solver's carriage-return
+        # progress updates reach the browser as soon as they are flushed.
+        chunk = stream.read(1)
         if not chunk:
             break
         if isinstance(chunk, bytes):
