@@ -113,13 +113,13 @@
     function update(){const v=values(),w=+v.width,h=+v.height,p=+v.patterns;$('area').textContent=`${w*h} ft²`;$('grid').textContent=`${w*2} × ${h*2}`;$('attempts').textContent=p*15;}
     ['width','height','patterns'].forEach(id=>$(id).addEventListener('input',update)); update();
     async function loadConfig(){
-      if(location.protocol==='file:'){term.textContent='This page cannot run the Python solver as a file. Open UI/web_ui.py in PyCharm and select Run “web_ui”, then use the browser page it opens.';$('status').textContent='Server required';$('run').disabled=true;return;}
+      if(location.protocol==='file:'){term.textContent='This page cannot run the Python solver as a file. Open web_ui.py in PyCharm and select Run “web_ui”, then use the browser page it opens.';$('status').textContent='Server required';$('run').disabled=true;return;}
       try {const response=await fetch('/api/config');if(!response.ok)throw new Error();const config=await response.json();$('tiles').innerHTML=config.tiles.map(t=>`<div class="tile"><strong>${t.width} × ${t.height}</strong><span>${t.allow_rotation?'rotates':'fixed'} · ∞</span></div>`).join('');term.textContent='Connected to the Python generator. Configure the project, then select Run generator.\n';}
-      catch {term.textContent='The local server is unavailable. Run UI/web_ui.py from PyCharm and reload this page.';$('status').textContent='Server unavailable';}
+      catch {term.textContent='The local server is unavailable. Run web_ui.py from PyCharm and reload this page.';$('status').textContent='Server unavailable';}
     }
     form.addEventListener('submit',async e=>{
       e.preventDefault();if(!form.reportValidity())return;
-      const button=$('run'),download=$('download');button.disabled=true;download.hidden=true;download.style.display='none';term.textContent='Starting the real Artistic Patio Generator…\n';$('status').textContent='Generator running';stickToBottom=true;
+      const button=$('run'),download=$('download');button.disabled=true;download.hidden=true;download.style.display='none';term.textContent='Starting the real Artistic Patio Generator…\nEach search attempt can take up to 90 seconds; progress updates after each attempt.\n';$('status').textContent='Generator running';stickToBottom=true;
       try {
         const response=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values())});
         if(!response.ok){const problem=await response.json().catch(()=>({error:`Server returned HTTP ${response.status}`}));throw new Error(problem.error)}

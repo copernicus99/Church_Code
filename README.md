@@ -5,7 +5,7 @@
 No Flask or other web framework is required.
 
 1. Open the project in PyCharm and install its existing Python requirements (`matplotlib` is required by the generator).
-2. Open **`UI/web_ui.py`**.
+2. Open **`web_ui.py`** in the project root.
 3. Select **Run 'web_ui'** (or right-click the file and choose **Run**).
 4. The PyCharm console prints the complete loopback URL and the default browser opens automatically.
 5. Configure the patio and click **Run generator**. The browser streams output from the real `main.py` process. When it succeeds, click **Open generated PDF**.
