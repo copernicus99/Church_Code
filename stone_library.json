@@ -1,0 +1,86 @@
+[
+    {
+        "name": "1x1",
+        "width": 1.0,
+        "height": 1.0,
+        "allow_rotation": false,
+        "display_color": "#D8D3C5"
+    },
+    {
+        "name": "1x1.5",
+        "width": 1.0,
+        "height": 1.5,
+        "allow_rotation": true,
+        "display_color": "#D8D3C5"
+    },
+    {
+        "name": "1x2",
+        "width": 1.0,
+        "height": 2.0,
+        "allow_rotation": true,
+        "display_color": "#D8D3C5"
+    },
+    {
+        "name": "1x2.5",
+        "width": 1.0,
+        "height": 2.5,
+        "allow_rotation": true,
+        "display_color": "#D8D3C5"
+    },
+    {
+        "name": "1x3",
+        "width": 1.0,
+        "height": 3.0,
+        "allow_rotation": true,
+        "display_color": "#D8D3C5"
+    },
+    {
+        "name": "1.5x1.5",
+        "width": 1.5,
+        "height": 1.5,
+        "allow_rotation": false,
+        "display_color": "#D8D3C5"
+    },
+    {
+        "name": "1.5x2",
+        "width": 1.5,
+        "height": 2.0,
+        "allow_rotation": true,
+        "display_color": "#D8D3C5"
+    },
+    {
+        "name": "1.5x2.5",
+        "width": 1.5,
+        "height": 2.5,
+        "allow_rotation": true,
+        "display_color": "#D8D3C5"
+    },
+    {
+        "name": "1.5x3",
+        "width": 1.5,
+        "height": 3.0,
+        "allow_rotation": true,
+        "display_color": "#D8D3C5"
+    },
+    {
+        "name": "2x2",
+        "width": 2.0,
+        "height": 2.0,
+        "allow_rotation": false,
+        "display_color": "#D8D3C5"
+    },
+    {
+        "name": "2x2.5",
+        "width": 2.0,
+        "height": 2.5,
+        "allow_rotation": true,
+        "display_color": "#D8D3C5"
+    },
+    {
+        "name": "2x3",
+        "width": 2.0,
+        "height": 3.0,
+        "allow_rotation": true,
+        "display_color": "#D8D3C5"
+    }
+]

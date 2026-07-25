@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artistic Patio Generator</title>
+  <style>
+    :root { --ink:#20221f; --muted:#74766f; --paper:#f7f4ec; --panel:#fffdf8; --line:#ded9cc; --green:#315c49; --green2:#e4eee7; --clay:#b96547; --shadow:0 18px 45px #3c392f18; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:linear-gradient(135deg,#eeece3,#f8f6ef 55%,#e9eee9); font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif; min-height:100vh; }
+    button,input,select { font:inherit; }
+    .shell { max-width:1440px; margin:auto; padding:34px; }
+    header { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:24px; }
+    .eyebrow { color:var(--green); text-transform:uppercase; letter-spacing:.14em; font-size:11px; font-weight:800; }
+    h1 { font-family:Georgia,serif; font-size:clamp(30px,4vw,52px); line-height:1; margin:7px 0 6px; font-weight:500; }
+    header p { color:var(--muted); margin:0; }
+    .status { display:flex; align-items:center; gap:9px; background:#fff9; border:1px solid var(--line); padding:9px 14px; border-radius:99px; white-space:nowrap; }
+    .dot { width:8px; height:8px; background:#799481; border-radius:50%; box-shadow:0 0 0 4px #dfe9e1; }
+    main { display:grid; grid-template-columns:minmax(260px,.75fr) minmax(430px,1.35fr) minmax(280px,.9fr); gap:18px; align-items:start; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); overflow:hidden; }
+    .panel-head { padding:20px 22px 14px; border-bottom:1px solid var(--line); }
+    .panel-head h2 { font-family:Georgia,serif; font-size:21px; font-weight:500; margin:0 0 3px; }
+    .panel-head p { color:var(--muted); font-size:13px; margin:0; }
+    .form { padding:19px 22px 22px; }
+    label { display:block; font-size:12px; font-weight:750; margin:0 0 6px; }
+    .field { margin-bottom:14px; }
+    input,select { width:100%; border:1px solid #cbc7bb; background:white; border-radius:9px; padding:10px 11px; color:var(--ink); outline:none; }
+    input:focus,select:focus { border-color:var(--green); box-shadow:0 0 0 3px #315c4918; }
+    .pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .check { display:flex; align-items:center; gap:9px; color:var(--muted); font-weight:500; cursor:pointer; }
+    .check input { width:17px; accent-color:var(--green); }
+    .run { width:100%; border:0; border-radius:10px; padding:12px; background:var(--green); color:white; font-weight:800; cursor:pointer; margin-top:10px; box-shadow:0 8px 18px #315c4938; }
+    .run:hover { background:#244b3a; transform:translateY(-1px); }
+    .run:disabled { opacity:.65; cursor:wait; transform:none; }
+    .workspace { padding:22px; }
+    .summary { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-bottom:18px; }
+    .metric { background:var(--paper); border:1px solid var(--line); padding:12px; border-radius:10px; }
+    .metric span { color:var(--muted); display:block; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+    .metric strong { font-family:Georgia,serif; font-size:19px; font-weight:500; }
+    .terminal { min-height:420px; background:#202521; color:#dfe8df; border-radius:12px; padding:19px; font:13px/1.65 "SFMono-Regular",Consolas,monospace; box-shadow:inset 0 0 0 1px #ffffff12; white-space:pre-wrap; overflow:auto; }
+    .terminal .dim { color:#8fa398; } .terminal .hi { color:#a9d5b3; } .terminal .warn { color:#e4b792; }
+    .progress { height:4px; background:#3b423d; border-radius:5px; overflow:hidden; margin:12px 0 4px; }
+    .bar { height:100%; width:0; background:#9dc6a6; transition:width .25s ease; }
+    .aside-content { padding:18px 20px 22px; }
+    .section-title { display:flex; justify-content:space-between; align-items:center; margin:0 0 12px; font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+    .badge { color:var(--green); background:var(--green2); border-radius:99px; padding:3px 8px; font-size:10px; font-weight:800; }
+    .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:24px; }
+    .tile { aspect-ratio:1.25; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px solid #cac5b8; border-radius:7px; background:linear-gradient(145deg,#e2ded2,#f1eee5); box-shadow:inset 0 0 14px #8c877220; }
+    .tile strong { font-size:12px; } .tile span { font-size:9px; color:var(--muted); }
+    .rules { display:grid; gap:9px; }
+    .rule { display:grid; grid-template-columns:27px 1fr; gap:9px; align-items:start; }
+    .icon { width:27px;height:27px;display:grid;place-items:center;border-radius:7px;background:#f2e7e2;color:var(--clay);font-weight:900; }
+    .rule strong { display:block; font-size:12px; } .rule small { color:var(--muted); line-height:1.3; display:block; }
+    .note { color:var(--muted); font-size:11px; margin:16px 0 0; padding-top:13px; border-top:1px solid var(--line); }
+    @media(max-width:1050px){ main{grid-template-columns:300px 1fr}.aside{grid-column:1/-1}.tiles{grid-template-columns:repeat(6,1fr)} }
+    @media(max-width:720px){.shell{padding:20px 12px}header{align-items:flex-start;flex-direction:column}main{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(3,1fr)}.summary{grid-template-columns:1fr 1fr}.terminal{min-height:360px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div><div class="eyebrow">Pattern workshop</div><h1>Artistic Patio Generator</h1><p>Plan balanced stone layouts on a precise half-foot grid.</p></div>
+      <div class="status"><i class="dot"></i><span id="status">Ready to configure</span></div>
+    </header>
+    <main>
+      <section class="panel">
+        <div class="panel-head"><h2>Project setup</h2><p>Dimensions must use 0.5-foot increments.</p></div>
+        <form class="form" id="form">
+          <div class="pair"><div class="field"><label for="width">Width (feet)</label><input id="width" type="number" min="0.5" step="0.5" value="10" required></div><div class="field"><label for="height">Height (feet)</label><input id="height" type="number" min="0.5" step="0.5" value="10" required></div></div>
+          <div class="field"><label for="patterns">Patterns to retain</label><input id="patterns" type="number" min="1" step="1" value="20" required></div>
+          <div class="field"><label for="output">Output PDF</label><input id="output" value="patio_design_patterns.pdf" required></div>
+          <div class="field"><label for="seed">Random seed</label><input id="seed" type="number" placeholder="Random"></div>
+          <label class="check"><input id="mono" type="checkbox">Printer-friendly monochrome</label>
+          <button class="run" id="run" type="submit">Run generator</button><a class="run" id="download" hidden target="_blank" rel="noopener" style="display:none;text-align:center;text-decoration:none">Open generated PDF</a>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Generation console</h2><p>Real-time output from the Python solver.</p></div>
+        <div class="workspace">
+          <div class="summary"><div class="metric"><span>Patio area</span><strong id="area">100 ft²</strong></div><div class="metric"><span>Internal grid</span><strong id="grid">20 × 20</strong></div><div class="metric"><span>Attempts</span><strong id="attempts">300</strong></div><div class="metric"><span>Resolution</span><strong>0.5 ft</strong></div></div>
+          <div class="terminal" id="terminal" aria-live="polite"></div>
+        </div>
+      </section>
+      <aside class="panel aside">
+        <div class="panel-head"><h2>Materials & rules</h2><p>Everything considered during layout search.</p></div>
+        <div class="aside-content">
+          <h3 class="section-title">Tile inventory <span class="badge">Unlimited</span></h3>
+          <div class="tiles" id="tiles"></div>
+          <h3 class="section-title">Active constraints <span class="badge">7 rules</span></h3>
+          <div class="rules">
+            <div class="rule"><i class="icon">＋</i><div><strong>No four-corner “pluses”</strong><small>Four separate tiles cannot meet at one point.</small></div></div>
+            <div class="rule"><i class="icon">≠</i><div><strong>No matching neighbors</strong><small>Identical sizes cannot share an edge.</small></div></div>
+            <div class="rule"><i class="icon">↔</i><div><strong>Stagger full joints</strong><small>Full-length joint alignment is rejected.</small></div></div>
+            <div class="rule"><i class="icon">12</i><div><strong>Limit straight seams</strong><small>Continuous seams stop at 12 cells / 6 feet.</small></div></div>
+            <div class="rule"><i class="icon">□</i><div><strong>Stay inside & never overlap</strong><small>Every tile must occupy unique patio space.</small></div></div>
+            <div class="rule"><i class="icon">⌁</i><div><strong>Connected growth</strong><small>New tiles share an edge with the layout.</small></div></div>
+            <div class="rule"><i class="icon">▥</i><div><strong>No narrow gaps</strong><small>Single-cell cavities are rejected.</small></div></div>
+          </div>
+          <p class="note">Inventory quantities are unlimited in the current generator. Rotatable rectangles are evaluated in both orientations.</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script>
+    const $=id=>document.getElementById(id), form=$('form'), term=$('terminal');
+    let stickToBottom=true;
+    term.addEventListener('scroll',()=>{stickToBottom=term.scrollTop+term.clientHeight>=term.scrollHeight-25});
+    function write(text, replace=false){
+      if(replace){const lines=term.textContent.split('\n');lines[lines.length-1]=text;term.textContent=lines.join('\n')}else term.textContent+=text+'\n';
+      if(stickToBottom)term.scrollTop=term.scrollHeight;
+    }
+    function values(){return {width:$('width').value,height:$('height').value,patterns:$('patterns').value,output:$('output').value.trim(),seed:$('seed').value,monochrome:$('mono').checked};}
+    function update(){const v=values(),w=+v.width,h=+v.height,p=+v.patterns;$('area').textContent=`${w*h} ft²`;$('grid').textContent=`${w*2} × ${h*2}`;$('attempts').textContent=p*15;}
+    ['width','height','patterns'].forEach(id=>$(id).addEventListener('input',update)); update();
+    async function loadConfig(){
+      if(location.protocol==='file:'){term.textContent='This page cannot run the Python solver as a file. Open UI/web_ui.py in PyCharm and select Run “web_ui”, then use the browser page it opens.';$('status').textContent='Server required';$('run').disabled=true;return;}
+      try {const response=await fetch('/api/config');if(!response.ok)throw new Error();const config=await response.json();$('tiles').innerHTML=config.tiles.map(t=>`<div class="tile"><strong>${t.width} × ${t.height}</strong><span>${t.allow_rotation?'rotates':'fixed'} · ∞</span></div>`).join('');term.textContent='Connected to the Python generator. Configure the project, then select Run generator.\n';}
+      catch {term.textContent='The local server is unavailable. Run UI/web_ui.py from PyCharm and reload this page.';$('status').textContent='Server unavailable';}
+    }
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();if(!form.reportValidity())return;
+      const button=$('run'),download=$('download');button.disabled=true;download.hidden=true;download.style.display='none';term.textContent='Starting the real Artistic Patio Generator…\n';$('status').textContent='Generator running';stickToBottom=true;
+      try {
+        const response=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values())});
+        if(!response.ok){const problem=await response.json().catch(()=>({error:`Server returned HTTP ${response.status}`}));throw new Error(problem.error)}
+        const reader=response.body.getReader(),decoder=new TextDecoder();let pending='',lastProgress=false,finished=false;
+        while(true){const {value,done}=await reader.read();pending+=decoder.decode(value||new Uint8Array(),{stream:!done});const lines=pending.split('\n');pending=lines.pop();for(const line of lines){if(!line)continue;const event=JSON.parse(line);if(event.type==='progress'){write(event.text,lastProgress);lastProgress=true}else{lastProgress=false;if(event.type==='error'){write('ERROR: '+event.message);$('status').textContent='Generation failed'}if(event.type==='complete'){write(event.message);download.href=event.pdf_url;download.hidden=false;download.style.display='block';$('status').textContent='PDF ready';finished=true}}}if(done)break;}
+        if(!finished&&$('status').textContent==='Generator running')throw new Error('The connection ended before the generator reported success.');
+      } catch(error){write('ERROR: '+error.message);$('status').textContent='Generation failed';}
+      finally {button.disabled=false;}
+    });
+    loadConfig();
+  </script>
+</body>
+</html>
